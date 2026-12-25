@@ -1,6 +1,6 @@
 // The converter includes a large video library, so load it in the background and let the page respond straight away.
 let converter;
-const loadConverter = () => converter ??= import('./convert.js').catch(e => { converter = null; throw e; });
+const loadConverter = () => converter ??= import('./convert.js?v=a4b8ccb710').catch(e => { converter = null; throw e; });
 loadConverter().catch(() => {});
 
 const $ = id => document.getElementById(id);
