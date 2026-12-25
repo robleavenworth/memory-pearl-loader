@@ -18,8 +18,8 @@ const HOW = phone
   : ['Plug the Pearl into this computer', 'Click <b>Save to Pearl</b> to put the files in Downloads', `Drag them onto <b>${DRIVE}</b> in Finder. Chrome can do this step for you`];
 $('how').innerHTML = HOW.map(t => `<li><span>${t}</span></li>`).join('');
 $('remove').textContent = phone
-  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete.`
-  : `Plug in the Pearl and open ${DRIVE} in Finder. Move the photo or video to the Trash, then empty the Trash before you unplug. Until then, the file is still on the Pearl.`;
+  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. If the Pearl still shows it afterwards, plug the Pearl into a Mac and empty the Trash.`
+  : `Plug in the Pearl and open ${DRIVE} in Finder. Move the photo or video to the Trash. If Finder offers to delete it right away, click Delete. If not, empty the Trash before you unplug, or the Pearl will keep showing it.`;
 
 /* ---------- the ball ---------- */
 function look(src, { mine = false, video = null } = {}) {
@@ -154,7 +154,10 @@ async function save() {
     }
     done();
   } catch (e) {
-    if (e.name === 'AbortError') return;                 // they closed the sheet; stay here so they can try again
+    if (e.name === 'AbortError') {                        // the save window closed; stay here and say so, rather than nothing
+      if (phone) note(`Didn’t save? Try again, and check that ${DRIVE} is the chosen place before you tap Save.`);
+      return;
+    }
     console.error(e);
     note('That didn’t save. Check that the Pearl is plugged in, then try again.');
   }
