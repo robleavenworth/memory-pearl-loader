@@ -10,6 +10,7 @@ This is an independent tool. It isn't made or endorsed by MemoryPearl.
 
 - Photos: 480×480 baseline JPEG, upright, whole picture on black.
 - Videos: 480×480 MP4 at 30 fps, H.264 Baseline with no reordered frames, stereo AAC.
+- Names: on an iPhone, 254 characters long. iPhones add a hidden `._` file beside each saved file, and the Pearl shows "this picture cannot be played" for it. A name this long leaves no room for the hidden one.
 
 In testing, an ordinary H.264 High profile video was followed by the Pearl playing nothing at all. The same clip converted to Baseline plays fine, so the page checks every video and won't save anything else.
 

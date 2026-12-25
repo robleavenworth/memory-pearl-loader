@@ -6,6 +6,7 @@ loadConverter().catch(() => {});
 const $ = id => document.getElementById(id);
 const DRIVE = 'PEARL';
 const phone = /iPhone|iPad|Android/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+const ios = /iPhone|iPad/.test(navigator.userAgent) || (phone && /Mac/.test(navigator.userAgent));
 const canPickFolder = !phone && 'showDirectoryPicker' in window;
 const SAMPLES = ['balloons', 'puppy', 'lake', 'snow'].map(n => `img/${n}.jpg`);
 let items = [], run = 0, lock = null, problems = [];
@@ -18,11 +19,11 @@ const HOW = phone
   : ['Plug the Pearl into this computer', 'Click <b>Save to Pearl</b> to put the files in Downloads', `Drag them onto <b>${DRIVE}</b> in Finder. Chrome can do this step for you`];
 $('how').innerHTML = HOW.map(t => `<li><span>${t}</span></li>`).join('');
 $('remove').textContent = phone
-  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. If the Pearl still shows it afterwards, plug the Pearl into a Mac and empty the Trash.`
+  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. The long file names are on purpose, so go by the picture. If the Pearl still shows it afterwards, plug the Pearl into a Mac and empty the Trash.`
   : `Plug in the Pearl and open ${DRIVE} in Finder. Move the photo or video to the Trash. If Finder offers to delete it right away, click Delete. If not, empty the Trash before you unplug, or the Pearl will keep showing it.`;
 
 // Setting up erases the card, which fixes a wrong format and clears hidden leftovers in one go. Pages can't do this themselves.
-const SETUP = /iPhone|iPad/.test(navigator.userAgent) || (phone && /Mac/.test(navigator.userAgent))
+const SETUP = ios
   ? ['Plug the Pearl into this phone and open the <b>Files</b> app',
      'Tap <b>Browse</b>. Press and hold the Pearl’s card, which may be called NO NAME, then tap <b>Erase</b>',
      `Name it <b>${DRIVE}</b>, choose <b>MS-DOS (FAT)</b>, then tap <b>Erase</b>`,
@@ -102,11 +103,20 @@ function nameFor(ext) {
   const d = new Date(), two = n => String(n).padStart(2, '0');
   return (ext === 'MP4' ? 'V' : 'P') + two(d.getMonth() + 1) + two(d.getDate()) + (code++ % 46656).toString(36).toUpperCase().padStart(3, '0') + '.' + ext;
 }
+// iPhones add a hidden "._" twin beside every file they save, and the Pearl shows "this picture cannot be played" for it.
+// A 254-character name leaves no room for the twin's name, so it can't be made. (Tested: the Pearl plays names this long.)
+const longName = n => ios ? n.replace('.', '_'.repeat(254 - n.length) + '.') : n;
+let closed = 0;                                          // times the save window has closed without saving
+// If a save fails, the long names could be why, so the next try uses the short ones.
+function useShortNames() {
+  for (const it of items) it.file = new File([it.file], it.file.name.replace(/_+\./, '.'), { type: it.file.type });
+  ready();
+}
 const isVideo = f => f.type.startsWith('video/') || /\.(mov|mp4|m4v|avi|mkv|webm)$/i.test(f.name);
 
 async function prepare(files) {
   const me = ++run;
-  forget(); problems = []; note(''); progress(0);
+  forget(); problems = []; closed = 0; note(''); progress(0);
   show('work', 'Getting everything ready');
   $('doing').textContent = 'Keep this page open until it’s done.';
   let tools;
@@ -125,7 +135,7 @@ async function prepare(files) {
     try {
       const r = isVideo(f) ? await convertVideo(f, step, () => me !== run) : await convertPhoto(f);
       if (me !== run) return;
-      const file = new File([r.blob], nameFor(r.ext), { type: r.type });
+      const file = new File([r.blob], longName(nameFor(r.ext)), { type: r.type });
       const it = { file, seconds: r.seconds, url: URL.createObjectURL(file), thumbUrl: URL.createObjectURL(r.thumb) };
       items.push(it); look(it.thumbUrl, { mine: true });
     } catch (e) {
@@ -174,10 +184,12 @@ async function save() {
     done();
   } catch (e) {
     if (e.name === 'AbortError') {                        // the save window closed; stay here and say so, rather than nothing
+      if (ios && ++closed > 1) useShortNames();
       if (phone) note(`Didn’t save? Try again, and check that ${DRIVE} is the chosen place before you tap Save.`);
       return;
     }
     console.error(e);
+    if (ios) useShortNames();
     note('That didn’t save. Check that the Pearl is plugged in, then try again.');
   }
 }
@@ -235,7 +247,7 @@ for (const input of [$('pick'), $('pick-setup')]) {
 }
 $('save').onclick = save;
 $('stop').onclick = restart;
-$('again').onclick = () => { note(''); ready(); };
+$('again').onclick = () => { note(''); ios ? useShortNames() : ready(); };
 document.querySelectorAll('[data-restart]').forEach(b => b.onclick = restart);
 $('help-open').onclick = () => $('help').showModal();
 $('help-close').onclick = () => $('help').close();
