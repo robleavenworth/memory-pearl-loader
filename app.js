@@ -177,7 +177,16 @@ async function saveToFolder(files, dir) {
     if ((await h.getFile()).size !== f.size) throw new Error('size mismatch ' + f.name);
   }
   await tidy(dir);
+  const blocked = await blockTrash(dir);
   done();
+  if (!blocked) note(`Deleted files may still play. To clear them, empty the Trash while the Pearl is plugged in. Then click the eject symbol next to ${DRIVE} in Finder before you unplug.`);
+}
+
+// The Pearl also plays whatever is in the card's hidden ".Trashes" folder, and can freeze on it. An empty file with that
+// name stops the folder being made, so deleted files are really deleted. If the folder already exists, leave it alone.
+async function blockTrash(dir) {
+  try { await dir.getFileHandle('.Trashes', { create: true }); return true; }
+  catch (e) { console.warn('blockTrash', e); return false; }
 }
 
 // Macs leave hidden "._" twins beside files, and the Pearl reports each as "this picture cannot be played".
