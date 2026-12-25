@@ -19,7 +19,7 @@ const HOW = phone
   : ['Plug the Pearl into this computer', 'Click <b>Save to Pearl</b> to put the files in Downloads', `Drag them onto <b>${DRIVE}</b> in Finder. Chrome can do this step for you`];
 $('how').innerHTML = HOW.map(t => `<li><span>${t}</span></li>`).join('');
 $('remove').textContent = phone
-  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. The long file names are on purpose, so go by the picture. If the Pearl still shows it afterwards, plug the Pearl into a Mac and empty the Trash.`
+  ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. The long file names are on purpose, so go by the picture. Then tap Browse, open Recently Deleted, and delete it there too if it’s listed. If the Pearl still shows it, start fresh.`
   : `Plug in the Pearl and open ${DRIVE} in Finder. Move the photo or video to the Trash. If Finder offers to delete it right away, click Delete. If not, empty the Trash before you unplug, or the Pearl will keep showing it.`;
 
 // Setting up erases the card, which fixes a wrong format and clears hidden leftovers in one go. Pages can't do this themselves.
