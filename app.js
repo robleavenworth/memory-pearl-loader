@@ -21,6 +21,25 @@ $('remove').textContent = phone
   ? `Plug the Pearl into this phone and open the Files app. Tap Browse, then ${DRIVE}. Press and hold the photo or video, then tap Delete. If the Pearl still shows it afterwards, plug the Pearl into a Mac and empty the Trash.`
   : `Plug in the Pearl and open ${DRIVE} in Finder. Move the photo or video to the Trash. If Finder offers to delete it right away, click Delete. If not, empty the Trash before you unplug, or the Pearl will keep showing it.`;
 
+// Setting up erases the card, which fixes a wrong format and clears hidden leftovers in one go. Pages can't do this themselves.
+const SETUP = /iPhone|iPad/.test(navigator.userAgent) || (phone && /Mac/.test(navigator.userAgent))
+  ? ['Plug the Pearl into this phone and open the <b>Files</b> app',
+     'Tap <b>Browse</b>. Press and hold the Pearl’s card, which may be called NO NAME, then tap <b>Erase</b>',
+     `Name it <b>${DRIVE}</b>, choose <b>MS-DOS (FAT)</b>, then tap <b>Erase</b>`,
+     'When it’s finished, come back here']
+  : !phone && /Mac/.test(navigator.userAgent)
+  ? ['Plug in the Pearl and open <b>Disk Utility</b>',
+     'Choose <b>View</b>, then <b>Show All Devices</b>. Select <b>media-player</b> and click <b>Erase</b>',
+     `Name it <b>${DRIVE}</b>. Choose <b>MS-DOS (FAT)</b> and <b>Master Boot Record</b>, then click <b>Erase</b>`,
+     'When it’s finished, come back here']
+  : null;
+if (SETUP) {
+  $('setup-lead').innerHTML = 'Only needed once. This <b>erases everything</b> on its card.';
+  $('setup-steps').innerHTML = SETUP.map(t => `<li><span>${t}</span></li>`).join('');
+  $('setup-open').hidden = false;
+  $('setup-open').onclick = () => { note(''); show('setup', 'Set up a new Pearl'); };
+}
+
 /* ---------- the ball ---------- */
 function look(src, { mine = false, video = null } = {}) {
   const make = (tag, url, cls) => {
@@ -209,9 +228,11 @@ function done() {
 }
 
 /* ---------- wiring ---------- */
-const picked = () => { const f = [...$('pick').files]; $('pick').value = ''; if (f.length) prepare(f); };
-$('pick').onchange = picked;
-picked();                                                // in case something was chosen before this script ran
+for (const input of [$('pick'), $('pick-setup')]) {
+  const picked = () => { const f = [...input.files]; input.value = ''; if (f.length) prepare(f); };
+  input.onchange = picked;
+  picked();                                              // in case something was chosen before this script ran
+}
 $('save').onclick = save;
 $('stop').onclick = restart;
 $('again').onclick = () => { note(''); ready(); };

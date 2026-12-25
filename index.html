@@ -39,6 +39,11 @@
       <p class="lead">Choose what you’d like to see. It’s resized to fit, and nothing leaves this device.</p>
     </section>
 
+    <section data-for="setup">
+      <p class="lead" id="setup-lead"></p>
+      <ol id="setup-steps"></ol>
+    </section>
+
     <section data-for="work">
       <p class="lead" id="doing" role="status"></p>
     </section>
@@ -60,6 +65,11 @@
 
     <div class="actions" data-for="start">
       <label><input id="pick" type="file" accept="image/*,video/*" multiple><span class="main">Choose photos and videos</span></label>
+      <button class="second" id="setup-open" hidden>Set up a new Pearl</button>
+    </div>
+    <div class="actions" data-for="setup">
+      <label><input id="pick-setup" type="file" accept="image/*,video/*" multiple><span class="main">Next: choose photos and videos</span></label>
+      <button class="link" data-restart>Back</button>
     </div>
     <div class="actions" data-for="work"><button class="link" id="stop">Cancel</button></div>
     <div class="actions" data-for="ready">

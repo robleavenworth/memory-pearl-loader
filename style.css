@@ -22,7 +22,7 @@ main{flex:1;display:flex;flex-direction:column;width:100%;max-width:440px;margin
 .panel{flex:1;display:flex;flex-direction:column;gap:14px;text-align:center}
 .actions{margin-top:auto;padding-top:18px;display:grid;gap:4px;justify-items:center}
 section{display:grid;gap:18px}
-body:not([data-step=start]) [data-for=start],body:not([data-step=work]) [data-for=work],
+body:not([data-step=start]) [data-for=start],body:not([data-step=setup]) [data-for=setup],body:not([data-step=work]) [data-for=work],
 body:not([data-step=ready]) [data-for=ready],body:not([data-step=done]) [data-for=done]{display:none}
 
 /* The Pearl */
@@ -54,7 +54,8 @@ body:not([data-step=ready]) [data-for=ready],body:not([data-step=done]) [data-fo
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .main{display:grid;place-items:center;width:100%;min-height:56px;padding:0 28px;border-radius:28px;background:var(--ink);color:light-dark(#fff,#0b0c0d);font-size:18px;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:transform .15s,opacity .15s}
 .main:active{transform:scale(.98);opacity:.85}
-label{position:relative;display:block;width:100%}.actions .main{width:100%}
+.second{width:100%;min-height:52px;padding:0 28px;border-radius:26px;box-shadow:inset 0 0 0 1.5px var(--line);font-size:17px;font-weight:600;letter-spacing:-.01em}
+label{position:relative;display:block;width:100%}.actions .main{width:100%}.actions[data-for=start]{gap:10px}
 input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
 .link{min-height:44px;padding:0 12px;margin:0 -12px;color:var(--soft);font-size:16px;font-weight:500}
 .actions .link{margin:0}
@@ -88,7 +89,10 @@ h2{font-size:22px;letter-spacing:-.02em;font-weight:650}h3{font-size:17px;font-w
 .sheet p{color:var(--soft)}.sheet .small{font-size:14px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .sheet a{color:inherit}.sheet .link{color:var(--ink);font-weight:600}
 
+body[data-step=start]{--d:min(80vw,34.5dvh,350px)}
+body[data-step=setup]{--d:min(40vw,10dvh,180px)}
 body[data-step=ready]{--d:min(54vw,22.5dvh,230px)}
+body[data-step=setup] ol li{padding-block:8px}
 body[data-step=ready] ol li{padding-block:9px}
 body[data-step=ready] .actions{padding-top:4px}
 @media (max-width:899px){body[data-step=ready]:has(#note:not([hidden])){--d:min(30vw,10.4dvh,120px)}}   /* keep Save on screen while a message shows */
@@ -102,7 +106,7 @@ body[data-step=done]{--d:min(64vw,24.5dvh,270px)}
   .panel{flex:1;text-align:start;gap:20px;max-width:440px}
   h1{font-size:50px;line-height:1.04}
   .lead{font-size:20px}
-  .actions{margin-top:0;justify-items:start}.actions .main{width:auto;min-width:280px}label{width:auto}
+  .actions{margin-top:0;justify-items:start}.actions .main,.second{width:auto;min-width:280px}label{width:auto}
   .actions .link{margin:0 -12px}
   .strip{justify-content:flex-start;margin:0 -24px}
   dialog{margin:auto;width:520px;border-radius:24px}
