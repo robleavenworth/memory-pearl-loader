@@ -91,7 +91,7 @@ h2{font-size:22px;letter-spacing:-.02em;font-weight:650}h3{font-size:17px;font-w
 body[data-step=ready]{--d:min(54vw,22.5dvh,230px)}
 body[data-step=ready] ol li{padding-block:9px}
 body[data-step=ready] .actions{padding-top:4px}
-body[data-step=done]{--d:min(64vw,30dvh,270px)}
+body[data-step=done]{--d:min(64vw,24.5dvh,270px)}
 @media(min-width:900px){
   body[data-step]{--d:min(40vw,62vh,520px)}
   header,main{max-width:1120px;width:100%;margin-inline:auto}
